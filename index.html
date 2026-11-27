@@ -32,7 +32,7 @@ input[type=email],input[type=password],#country{direction:ltr}
 .btn{width:100%;padding:13px;margin-top:18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer}
 .btn:disabled{opacity:.55}.btn.ghost{background:#eef1f6;color:var(--navy);width:auto;margin:0;padding:9px 16px}
 .check{display:flex;align-items:center;gap:8px;font-weight:400}.check input{width:18px;height:18px}
-#msg{background:#fdecec;border:1px solid #f3b8b8;color:#8f1d1d;border-radius:10px;padding:12px 14px;margin:0 auto 16px;max-width:420px;overflow-wrap:anywhere;position:relative;z-index:1}
+#msg{scroll-margin:12px;background:#fdecec;border:1px solid #f3b8b8;color:#8f1d1d;border-radius:10px;padding:12px 14px;margin:0 auto 16px;max-width:420px;overflow-wrap:anywhere;position:relative;z-index:1}
 .who{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.who div{overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:12px;text-align:center}
@@ -42,6 +42,9 @@ input[type=email],input[type=password],#country{direction:ltr}
 .badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef1f6;white-space:nowrap}
 .badge.pending{background:#fff3d6;color:#855d00}.badge.active{background:#def5e6;color:#126236}
 .meta{color:var(--muted);font-size:13px}
+select.field{width:100%;padding:12px 14px;font:inherit;font-size:16px;border:1px solid #cbd2dd;border-radius:10px;background:#fff;color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.back{margin-bottom:14px!important}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 28px}
 </style>
 </head>
@@ -86,30 +89,52 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 28p
     <button class="btn" data-t="submit"></button>
   </form>
 </section>
+
+<section id="students" hidden>
+  <button id="back" type="button" class="btn ghost back" data-t="back"></button>
+  <form id="studentForm" class="card">
+    <h2 id="formTitle"></h2><p class="sub" id="schoolTitle" dir="auto"></p>
+    <label for="adm" data-t="admission"></label><input id="adm" required maxlength="40" dir="auto">
+    <label for="fname" data-t="fullName"></label><input id="fname" required minlength="2" maxlength="120" dir="auto">
+    <label for="gender" data-t="gender"></label>
+    <select id="gender" class="field"><option value="" data-t="unset"></option><option value="male" data-t="male"></option><option value="female" data-t="female"></option></select>
+    <label for="dob" data-t="dob"></label><input id="dob" type="date">
+    <button class="btn" id="save"></button>
+    <div class="actions"><button id="cancel" type="button" class="btn ghost" data-t="cancel" hidden></button></div>
+  </form>
+  <div class="card">
+    <h2><span data-t="students"></span> (<span id="count">0</span>)</h2>
+    <label for="search" data-t="search"></label><input id="search" type="search" dir="auto">
+    <label class="check"><input id="archived" type="checkbox"><span data-t="showArchived"></span></label>
+    <div id="list"></div>
+  </div>
+</section>
 </main>
 <footer>© 2026 SchoolWard</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const T = {
-en:{tagline:'Manage Your School with Care',intro:'One secure platform for school administration, with each school’s data kept private.',signIn:'Sign in',signInSub:'Enter your account details to continue.',email:'Email address',password:'Password',showPw:'Show password',signOut:'Sign out',superAdmin:'Super Admin',welcome:'Welcome',total:'Total schools',pending:'Pending',active:'Active',suspended:'Suspended',rejected:'Rejected',schools:'Schools',none:'No schools yet.',register:'Register a school',registerSub:'Applications are reviewed before activation.',schoolName:'School name',country:'Country code (3 letters, e.g. SOM, KEN, UGA)',city:'City',submit:'Submit application',approve:'Approve school',confirm:'Approve this school?',error:'Something went wrong',badLogin:'The email or password is incorrect.',network:'Connection failed. Check your internet and try again.'},
-so:{tagline:'Dugsigaaga si Daryeel leh u Maamul',intro:'Hal nidaam oo ammaan ah oo lagu maamulo dugsiyada, dugsi kastana xogtiisu gaar bay u tahay.',signIn:'Soo gal',signInSub:'Geli xogta akoonkaaga si aad u sii waddo.',email:'Cinwaanka email-ka',password:'Furaha sirta ah',showPw:'Muuji furaha sirta ah',signOut:'Ka bax',superAdmin:'Maamulaha Guud',welcome:'Ku soo dhawoow',total:'Wadarta dugsiyada',pending:'Sugaya',active:'Shaqaynaya',suspended:'La hakiyay',rejected:'La diiday',schools:'Dugsiyada',none:'Weli dugsi ma jiro.',register:'Diiwaangeli dugsi',registerSub:'Codsiyada waa la hubiyaa ka hor inta aan la hawlgelin.',schoolName:'Magaca dugsiga',country:'Summadda waddanka (3 xaraf, tusaale SOM, KEN, UGA)',city:'Magaalada',submit:'Dir codsiga',approve:'Ansixi dugsiga',confirm:'Ma ansixinaysaa dugsigan?',error:'Khalad ayaa dhacay',badLogin:'Email-ka ama furaha sirta ahi waa khalad.',network:'Xiriirku wuu fashilmay. Hubi internetka oo mar kale isku day.'},
-ar:{tagline:'أدِر مدرستك بعناية',intro:'منصة آمنة واحدة لإدارة المدارس، مع الحفاظ على خصوصية بيانات كل مدرسة.',signIn:'تسجيل الدخول',signInSub:'أدخل بيانات حسابك للمتابعة.',email:'البريد الإلكتروني',password:'كلمة المرور',showPw:'إظهار كلمة المرور',signOut:'تسجيل الخروج',superAdmin:'المشرف العام',welcome:'مرحباً',total:'إجمالي المدارس',pending:'قيد المراجعة',active:'نشطة',suspended:'موقوفة',rejected:'مرفوضة',schools:'المدارس',none:'لا توجد مدارس بعد.',register:'تسجيل مدرسة',registerSub:'تتم مراجعة الطلبات قبل التفعيل.',schoolName:'اسم المدرسة',country:'رمز الدولة (3 أحرف، مثل SOM وKEN وUGA)',city:'المدينة',submit:'إرسال الطلب',approve:'اعتماد المدرسة',confirm:'هل تريد اعتماد هذه المدرسة؟',error:'حدث خطأ',badLogin:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',network:'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.'}
+en:{manage:'Manage students',back:'← Back to dashboard',students:'Students',addStudent:'Add student',editStudent:'Edit student',admission:'Admission number',fullName:'Full name',gender:'Gender',unset:'Not specified',male:'Male',female:'Female',dob:'Date of birth',save:'Save student',cancel:'Cancel',edit:'Edit',archive:'Archive',restore:'Restore',archiveAsk:'Archive this student?',search:'Search by name or number',showArchived:'Show archived students',noStudents:'No students found.',duplicate:'This admission number is already used in this school.',denied:'You do not have permission to do this.',tagline:'Manage Your School with Care',intro:'One secure platform for school administration, with each school’s data kept private.',signIn:'Sign in',signInSub:'Enter your account details to continue.',email:'Email address',password:'Password',showPw:'Show password',signOut:'Sign out',superAdmin:'Super Admin',welcome:'Welcome',total:'Total schools',pending:'Pending',active:'Active',suspended:'Suspended',rejected:'Rejected',schools:'Schools',none:'No schools yet.',register:'Register a school',registerSub:'Applications are reviewed before activation.',schoolName:'School name',country:'Country code (3 letters, e.g. SOM, KEN, UGA)',city:'City',submit:'Submit application',approve:'Approve school',confirm:'Approve this school?',error:'Something went wrong',badLogin:'The email or password is incorrect.',network:'Connection failed. Check your internet and try again.'},
+so:{manage:'Maamul ardayda',back:'← Ku noqo bogga hore',students:'Ardayda',addStudent:'Ku dar arday',editStudent:'Wax ka beddel ardayga',admission:'Lambarka diiwaangelinta',fullName:'Magaca oo buuxa',gender:'Jinsiga',unset:'Lama cayimin',male:'Lab',female:'Dheddig',dob:'Taariikhda dhalashada',save:'Kaydi ardayga',cancel:'Jooji',edit:'Wax ka beddel',archive:'Kaydka u wareeji',restore:'Soo celi',archiveAsk:'Ma u wareejinaysaa ardaygan kaydka?',search:'Ku raadi magac ama lambar',showArchived:'Muuji ardayda kaydka ku jirta',noStudents:'Arday lama helin.',duplicate:'Lambarkan hore ayaa dugsigan looga isticmaalay.',denied:'Ogolaansho uma lihid arrintan.',tagline:'Dugsigaaga si Daryeel leh u Maamul',intro:'Hal nidaam oo ammaan ah oo lagu maamulo dugsiyada, dugsi kastana xogtiisu gaar bay u tahay.',signIn:'Soo gal',signInSub:'Geli xogta akoonkaaga si aad u sii waddo.',email:'Cinwaanka email-ka',password:'Furaha sirta ah',showPw:'Muuji furaha sirta ah',signOut:'Ka bax',superAdmin:'Maamulaha Guud',welcome:'Ku soo dhawoow',total:'Wadarta dugsiyada',pending:'Sugaya',active:'Shaqaynaya',suspended:'La hakiyay',rejected:'La diiday',schools:'Dugsiyada',none:'Weli dugsi ma jiro.',register:'Diiwaangeli dugsi',registerSub:'Codsiyada waa la hubiyaa ka hor inta aan la hawlgelin.',schoolName:'Magaca dugsiga',country:'Summadda waddanka (3 xaraf, tusaale SOM, KEN, UGA)',city:'Magaalada',submit:'Dir codsiga',approve:'Ansixi dugsiga',confirm:'Ma ansixinaysaa dugsigan?',error:'Khalad ayaa dhacay',badLogin:'Email-ka ama furaha sirta ahi waa khalad.',network:'Xiriirku wuu fashilmay. Hubi internetka oo mar kale isku day.'},
+ar:{manage:'إدارة الطلاب',back:'العودة إلى الرئيسية',students:'الطلاب',addStudent:'إضافة طالب',editStudent:'تعديل بيانات الطالب',admission:'رقم القيد',fullName:'الاسم الكامل',gender:'الجنس',unset:'غير محدد',male:'ذكر',female:'أنثى',dob:'تاريخ الميلاد',save:'حفظ الطالب',cancel:'إلغاء',edit:'تعديل',archive:'أرشفة',restore:'استعادة',archiveAsk:'هل تريد أرشفة هذا الطالب؟',search:'ابحث بالاسم أو الرقم',showArchived:'إظهار الطلاب المؤرشفين',noStudents:'لم يتم العثور على طلاب.',duplicate:'رقم القيد مستخدم بالفعل في هذه المدرسة.',denied:'ليست لديك صلاحية لهذا الإجراء.',tagline:'أدِر مدرستك بعناية',intro:'منصة آمنة واحدة لإدارة المدارس، مع الحفاظ على خصوصية بيانات كل مدرسة.',signIn:'تسجيل الدخول',signInSub:'أدخل بيانات حسابك للمتابعة.',email:'البريد الإلكتروني',password:'كلمة المرور',showPw:'إظهار كلمة المرور',signOut:'تسجيل الخروج',superAdmin:'المشرف العام',welcome:'مرحباً',total:'إجمالي المدارس',pending:'قيد المراجعة',active:'نشطة',suspended:'موقوفة',rejected:'مرفوضة',schools:'المدارس',none:'لا توجد مدارس بعد.',register:'تسجيل مدرسة',registerSub:'تتم مراجعة الطلبات قبل التفعيل.',schoolName:'اسم المدرسة',country:'رمز الدولة (3 أحرف، مثل SOM وKEN وUGA)',city:'المدينة',submit:'إرسال الطلب',approve:'اعتماد المدرسة',confirm:'هل تريد اعتماد هذه المدرسة؟',error:'حدث خطأ',badLogin:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',network:'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.'}
 };
 // The publishable key is public by design; Row Level Security protects the data.
 const SUPABASE_URL = 'https://damyysbmkspvlzqtypqo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nbrZBKs-QHsWLp3EBAih1Q_4Ucx56wk';
 const $ = id => document.getElementById(id);
 let lang = 'en', isAdmin = false, rows = [], lastError = null, signedIn = false, db;
+let myRoles = {}, current = null, pupils = [], editing = null;
 try { const saved = localStorage.getItem('sw-lang'); if (T[saved]) lang = saved; } catch (e) {}
 const t = key => T[lang][key];
 
 function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; }
 
 function showError(err){
-  lastError = err; const box = $('msg'); box.hidden = !err; if (!err) return;
+  lastError = err; const box = $('msg'); box.hidden = !err; if (!err) return; setTimeout(() => box.scrollIntoView({block:'nearest'}));
   const m = String(err.message || err);
   box.textContent = /invalid login/i.test(m) ? t('badLogin')
+    : err.code === '23505' ? t('duplicate') : err.code === '42501' ? t('denied')
     : /fetch|network|createClient|undefined/i.test(m) ? t('network') : t('error') + ': ' + m;
 }
 
@@ -128,11 +153,75 @@ function renderSchools(){
     if (isAdmin && s.status === 'pending') {
       const b = el('button', t('approve'), 'btn'); b.type = 'button';
       b.onclick = () => { if (confirm(t('confirm') + '\n' + s.name))
-        busy(b, async () => { check(await db.rpc('approve_school', {sid: s.id})); await loadSchools(); }); };
+        busy(b, async () => { check(await db.rpc('approve_school', {sid: s.id})); await show(); }); };
       item.append(b);
+    }
+    if (s.status === 'active' && roleIn(s.id, ['owner','admin','principal','receptionist'])) {
+      const m = el('button', t('manage'), 'btn'); m.type = 'button';
+      m.onclick = () => busy(m, () => openStudents(s));
+      item.append(m);
     }
     box.append(item);
   }
+}
+
+const roleIn = (id, list) => (myRoles[id] || []).some(r => list.includes(r));
+const canWrite = () => !!current && roleIn(current.id, ['owner','admin','receptionist']);
+
+function formLabels(){
+  $('formTitle').textContent = t(editing ? 'editStudent' : 'addStudent');
+  $('save').textContent = t('save'); $('cancel').hidden = !editing;
+}
+function resetForm(){ editing = null; $('studentForm').reset(); formLabels(); }
+
+function renderStudents(){
+  const q = $('search').value.trim().toLowerCase(), old = $('archived').checked;
+  const shown = pupils.filter(p => !!p.archived_at === old &&
+    (p.full_name + ' ' + p.admission_no).toLowerCase().includes(q));
+  $('count').textContent = shown.length;
+  const box = $('list'); box.replaceChildren();
+  if (!shown.length) box.append(el('p', t('noStudents'), 'meta'));
+  for (const p of shown) {
+    const item = el('div', '', 'school'), name = el('strong', p.full_name); name.dir = 'auto';
+    item.append(name, el('div', [p.admission_no, p.gender && t(p.gender), p.date_of_birth && '\u2066' + p.date_of_birth + '\u2069'].filter(Boolean).join(' • '), 'meta'));
+    if (canWrite()) {
+      const actions = el('div', '', 'actions');
+      const ed = el('button', t('edit'), 'btn ghost'), ar = el('button', t(old ? 'restore' : 'archive'), 'btn ghost');
+      ed.type = ar.type = 'button';
+      ed.onclick = () => {
+        editing = p.id; $('adm').value = p.admission_no; $('fname').value = p.full_name;
+        $('gender').value = p.gender || ''; $('dob').value = p.date_of_birth || '';
+        formLabels(); $('studentForm').scrollIntoView();
+      };
+      ar.onclick = () => { if (old || confirm(t('archiveAsk') + '\n' + p.full_name))
+        busy(ar, () => updateStudent(p.id, {archived_at: old ? null : new Date().toISOString()})); };
+      actions.append(ed, ar); item.append(actions);
+    }
+    box.append(item);
+  }
+}
+async function loadStudents(){
+  const id = current.id;
+  const data = check(await db.from('students').select('id,admission_no,full_name,gender,date_of_birth,archived_at')
+    .eq('school_id', id).order('full_name'));
+  if (current && current.id === id) { pupils = data; renderStudents(); }
+}
+async function updateStudent(id, values){
+  const changed = check(await db.from('students').update(values).eq('id', id).select('id'));
+  if (!changed.length) throw {code: '42501', message: 'denied'};
+  if (editing === id) resetForm();
+  await loadStudents();
+}
+async function openStudents(school){
+  current = school; pupils = []; resetForm(); $('search').value = ''; $('archived').checked = false;
+  $('schoolTitle').textContent = school.name + (school.code ? ' • ' + school.code : '');
+  $('studentForm').hidden = !canWrite();
+  $('home').hidden = true; $('students').hidden = false; renderStudents(); window.scrollTo(0, 0);
+  await loadStudents();
+}
+function closeStudents(){
+  current = null; pupils = []; resetForm(); $('list').replaceChildren();
+  $('students').hidden = true; $('home').hidden = !signedIn;
 }
 
 function setLang(next){
@@ -144,6 +233,7 @@ function setLang(next){
   $('lang').value = lang;
   $('role').textContent = t(isAdmin ? 'superAdmin' : 'welcome');
   if (signedIn) renderSchools();
+  formLabels(); if (current) renderStudents();
   showError(lastError);
 }
 $('lang').onchange = e => setLang(e.target.value);
@@ -162,10 +252,12 @@ async function show(){
   const { data: { session } } = await db.auth.getSession();
   signedIn = !!session;
   $('login').hidden = $('hero').hidden = signedIn; $('home').hidden = !signedIn;
-  if (!signedIn) { rows = []; isAdmin = false; $('schools').replaceChildren(); return; }
+  if (!signedIn) { rows = []; myRoles = {}; isAdmin = false; $('schools').replaceChildren(); closeStudents(); return; }
   isAdmin = check(await db.rpc('am_i_platform_admin'));
   $('role').textContent = t(isAdmin ? 'superAdmin' : 'welcome');
   $('who').textContent = session.user.email;
+  const mine = check(await db.from('memberships').select('school_id,role').eq('user_id', session.user.id));
+  myRoles = {}; for (const m of mine) (myRoles[m.school_id] ||= []).push(m.role);
   await loadSchools();
 }
 
@@ -179,6 +271,16 @@ $('apply').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => {
   $('apply').reset(); await loadSchools();
 });};
 $('logout').onclick = e => busy(e.currentTarget, async () => { check(await db.auth.signOut()); await show(); });
+
+$('studentForm').onsubmit = e => { e.preventDefault(); busy($('save'), async () => {
+  const values = {admission_no: $('adm').value.trim(), full_name: $('fname').value.trim(),
+    gender: $('gender').value || null, date_of_birth: $('dob').value || null};
+  if (editing) await updateStudent(editing, values);
+  else { check(await db.from('students').insert({school_id: current.id, ...values})); resetForm(); await loadStudents(); }
+});};
+$('cancel').onclick = () => { showError(null); resetForm(); };
+$('search').oninput = $('archived').onchange = renderStudents;
+$('back').onclick = () => { showError(null); closeStudents(); };
 
 setLang(lang);
 try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); show().catch(showError); }
